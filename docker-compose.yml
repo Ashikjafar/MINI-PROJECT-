@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./yolov7:/app/yolov7:ro
+      - ./backend/database:/app/backend/database
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - FIREBASE_KEY_PATH=/app/firebase_key.json
+      - DB_PATH=/app/backend/database/db.json
+    #    devices:
+    #      - /dev/video0:/dev/video0   # webcam passthrough (Linux)
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000
+    depends_on:
+      - backend
+    restart: unless-stopped
